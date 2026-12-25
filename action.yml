@@ -1,0 +1,91 @@
+name: TRACKIT
+description: Gate pull requests on new code-quality findings, with a job summary and inline annotations.
+branding:
+  icon: activity
+  color: orange
+inputs:
+  path:
+    description: Repository or directory to check.
+    default: "."
+  base:
+    description: Base ref for diff mode. Defaults to origin/<base branch> on pull requests, none otherwise.
+    default: ""
+  fail-on:
+    description: Lowest severity of a new finding that fails the job (note, warning, error).
+    default: error
+  sarif:
+    description: Path of the SARIF file to write.
+    default: trackit.sarif
+  upload-sarif:
+    description: Upload the SARIF file to GitHub code scanning (needs security-events write permission).
+    default: "false"
+  badge:
+    description: Optional path for a shields.io endpoint badge JSON.
+    default: ""
+  args:
+    description: Extra arguments for `trackit check`.
+    default: ""
+  trackit-bin:
+    description: Use this prebuilt trackit binary instead of building one from the action source.
+    default: ""
+outputs:
+  exit-code:
+    description: trackit exit code (0 ok, 1 new failing findings, 2 incomplete run).
+    value: ${{ steps.check.outputs.exit-code }}
+runs:
+  using: composite
+  steps:
+    - name: Cache trackit build
+      if: inputs.trackit-bin == ''
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/trackit
+        key: trackit-${{ runner.os }}-${{ runner.arch }}-${{ github.action_ref || 'local' }}-${{ hashFiles(format('{0}/Cargo.lock', github.action_path)) }}
+    - name: Install trackit
+      shell: bash
+      env:
+        TRACKIT_BIN: ${{ inputs.trackit-bin }}
+      run: |
+        set -euo pipefail
+        if [ -n "$TRACKIT_BIN" ]; then
+          echo "TRACKIT=$TRACKIT_BIN" >> "$GITHUB_ENV"
+          exit 0
+        fi
+        bin="$RUNNER_TEMP/trackit/bin/trackit"
+        if [ ! -x "$bin" ]; then
+          cargo install --locked --root "$RUNNER_TEMP/trackit" --path "$GITHUB_ACTION_PATH"
+        fi
+        echo "TRACKIT=$bin" >> "$GITHUB_ENV"
+    - name: Check
+      id: check
+      shell: bash
+      env:
+        IN_PATH: ${{ inputs.path }}
+        IN_BASE: ${{ inputs.base }}
+        IN_FAIL_ON: ${{ inputs.fail-on }}
+        IN_SARIF: ${{ inputs.sarif }}
+        IN_BADGE: ${{ inputs.badge }}
+        IN_ARGS: ${{ inputs.args }}
+      run: |
+        set -uo pipefail
+        base="$IN_BASE"
+        if [ -z "$base" ] && [ -n "${GITHUB_BASE_REF:-}" ]; then
+          git fetch --no-tags --quiet origin "$GITHUB_BASE_REF" || true
+          base="origin/$GITHUB_BASE_REF"
+        fi
+        summary="$RUNNER_TEMP/trackit-summary.md"
+        args=(check "$IN_PATH" --fail-on "$IN_FAIL_ON" --sarif "$IN_SARIF" --markdown "$summary" --github-annotations)
+        [ -n "$base" ] && args+=(--base "$base")
+        [ -n "$IN_BADGE" ] && args+=(--badge "$IN_BADGE")
+        # shellcheck disable=SC2206
+        [ -n "$IN_ARGS" ] && args+=($IN_ARGS)
+        "$TRACKIT" "${args[@]}"
+        rc=$?
+        [ -f "$summary" ] && cat "$summary" >> "$GITHUB_STEP_SUMMARY"
+        echo "exit-code=$rc" >> "$GITHUB_OUTPUT"
+        exit $rc
+    - name: Upload SARIF
+      if: always() && inputs.upload-sarif == 'true'
+      uses: github/codeql-action/upload-sarif@v3
+      with:
+        sarif_file: ${{ inputs.sarif }}
