@@ -1,0 +1,37 @@
+src/main.rs
+  abcd1234abcd1234 1-10,15-20
+  ef0b5678ef0b5678 25,30-35
+src/lib.rs
+  abcd1234abcd1234 1-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.0.23",
+  "base_commit_sha": "7734793b756b3921c88db5375a8c156e9532447b",
+  "prompts": {
+    "abcd1234abcd1234": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "6ef2299e-a67f-432b-aa80-3d2fb4d28999",
+        "model": "claude-4.5-opus"
+      },
+      "human_author": "Developer <dev@example.com>",
+      "total_additions": 25,
+      "total_deletions": 5,
+      "accepted_lines": 20,
+      "overriden_lines": 0
+    },
+    "ef0b5678ef0b5678": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+        "model": "claude-3-sonnet"
+      },
+      "human_author": "Developer <dev@example.com>",
+      "total_additions": 6,
+      "total_deletions": 0,
+      "accepted_lines": 6,
+      "overriden_lines": 0
+    }
+  }
+}

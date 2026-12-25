@@ -1,0 +1,40 @@
+src/main.rs
+  s_c9883b05a2487d::t_9f8e7d6c5b4a32 1-10
+  h_31dce776f88375 15-20
+src/lib.rs
+  abcd1234abcd1234 1-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.5",
+  "base_commit_sha": "7734793b756b3921c88db5375a8c156e9532447b",
+  "prompts": {
+    "abcd1234abcd1234": {
+      "agent_id": {
+        "tool": "cursor",
+        "id": "old_session_id",
+        "model": "gpt-4"
+      },
+      "human_author": "Developer <dev@example.com>",
+      "total_additions": 50,
+      "total_deletions": 0,
+      "accepted_lines": 50,
+      "overriden_lines": 0
+    }
+  },
+  "humans": {
+    "h_31dce776f88375": {
+      "author": "Developer <dev@example.com>"
+    }
+  },
+  "sessions": {
+    "s_c9883b05a2487d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "conv_abc123",
+        "model": "claude-sonnet-4-5-20250514"
+      },
+      "human_author": "dev@example.com"
+    }
+  }
+}
