@@ -1,0 +1,29 @@
+# Rust build output, including extra target dirs (target-main, target-fix)
+/target*/
+**/*.rs.bk
+
+# TRACKIT's own cache (the baseline and suppress files are meant to be committed)
+.trackit-cache/
+
+# Local only: benchmarks and machine-specific build flags
+bench/
+.cargo/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Editors and OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Local agent state
+.claude/
+
+# Profiling output
+perf.data*
+*.profraw
+flamegraph*.svg
